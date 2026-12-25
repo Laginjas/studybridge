@@ -1,0 +1,74 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+  <a class="navbar-brand" href="#">
+    <img src="/logo.png" alt="Logo"/>
+  </a>
+
+  <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <ul class="navbar-nav mr-auto">
+      @if (auth.currentUser()?.role === 'tutor') {
+        <li class="nav-item active">
+          <a
+            class="nav-link"
+            routerLink="/my-profile"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            >Tutor Profile</a
+          >
+        </li>
+        <li class="nav-item"></li>
+        <li class="nav-item active">
+          <a
+            class="nav-link"
+            routerLink="/my-slots"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            >Publish a Slot</a
+          >
+        </li>
+        <li class="nav-item"></li>
+        <li class="nav-item active">
+          <a
+            class="nav-link"
+            routerLink="/my-sessions"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            >My Sessions</a
+          >
+        </li>
+        <li class="nav-item"></li>
+      }
+
+      @if (auth.currentUser()?.role === 'learner') {
+        <li class="nav-item active">
+          <a
+            class="nav-link"
+            routerLink="/tutors"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            >Search Tutors</a
+          >
+        </li>
+        <li class="nav-item"></li>
+        <li class="nav-item active">
+          <a
+            class="nav-link"
+            routerLink="/my-bookings"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            >My Bookings</a
+          >
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <div class="ms-auto" style="margin-right: 1rem">
+      <button class="btn btn-outline-success my-2 my-sm-0" type="submit" (click)="onLogout()">
+        Logout
+      </button>
+    </div>
+  </div>
+</nav>
+
+<app-navigator-online />

@@ -1,0 +1,93 @@
+<app-navigation />
+<div class="page" style="margin: 1rem 1rem;">
+  <h2>My Session</h2>
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+  
+  
+  <table class="table table-striped table-bordered">
+    <thead>
+      <tr>
+        <th>Subject</th>
+        <th>Learner</th>
+        <th>Rate</th>
+        <th>Status</th>
+        <th>Booked on</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (b of bookings(); track b._id) {
+        <tr>
+          <td>{{ b.subjectId?.name }}</td>
+          <td>{{ b.learnerId?.fullName ?? 'Unknown Learner' }}</td>
+          <td>${{ b.agreedRate }}</td>
+          <td>{{ b.status | titlecase }}</td>
+          <td>{{ b.createdDate | date: 'mediumDate' }}</td>
+          <td style="max-width: 200px">
+            @if (canConfirm(b)) {
+              <button type="button" class="btn btn-primary" (click)="confirm(b)">Confirm</button>
+            }
+            @if (canComplete(b)) {
+              <button type="button" class="btn btn-primary" (click)="complete(b)">Complete</button>
+            }
+            @if (canCancel(b)) {
+              <button
+                type="button"
+                class="btn btn-danger"
+                style="margin-left: 1rem"
+                (click)="cancel(b)"
+              >
+                Cancel
+              </button>
+            }
+            @if (b.status === 'completed') {
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="generateRecap(b)"
+              >
+                Generate Recap
+              </button>
+            }
+            @if (selectedBooking()?._id === b._id) {
+              <br />
+              <textarea
+                id="notes"
+                #notesInput
+                rows="4"
+                cols="30"
+                style="margin-top: 0.5rem"
+              ></textarea>
+              @if (noteError()) {
+                <div class="alert alert-danger" role="alert">
+                  {{ noteError() }}
+                </div>
+              }
+              <br />
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="loading()"
+                (click)="submitRecap(b, notesInput.value)"
+              >
+                Generate
+              </button>
+              @if (loading()) {
+                <p>Generating...</p>
+              }
+              @if (recap()) {
+                <p>Recap : {{ recap() }}</p>
+              }
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">You have no sessions yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

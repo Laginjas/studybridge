@@ -1,0 +1,11 @@
+.navbar-brand img {
+  width: 80px;
+  height: auto;
+  display: block;
+  margin-left:1rem ;
+}
+
+.btn-outline-success {
+  color: #146c43;
+  border-color: #146c43;
+}

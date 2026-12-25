@@ -1,0 +1,122 @@
+<app-navigation />
+<a class="btn" routerLink="/tutors">Back to search</a>
+
+<div class="page">
+  @if (errorMessage()) {
+    <p>{{ errorMessage() }}</p>
+  }
+
+  @if (detail(); as d) {
+    <h2 style="text-align: center">{{ d.profile.userId.fullName }}</h2>
+
+    @if (d.profile.photoUrl) {
+      <img [src]="d.profile.photoUrl" alt="Photo Profile" width="200px" style="display: block" />
+    }
+
+    <p class="bio">{{ d.profile.bio }}</p>
+    <div class="field">
+      <p>Rate: ${{ d.profile.hourlyRate }}</p>
+
+      <h3>Subjects</h3>
+      <ul>
+        @for (s of d.profile.subjects; track s._id) {
+          <li>{{ s.name }} ({{ s.category }})</li>
+        }
+      </ul>
+
+      <h3>Rating</h3>
+      @if (d.rating.averageRating !== null) {
+        <p>
+          {{ d.rating.averageRating | number: '1.1-1' }} / 5 ({{ d.rating.reviewCount }} reviews)
+        </p>
+      } @else {
+        <p>No ratings yet</p>
+      }
+
+      <h3>Open Slots</h3>
+      @if (bookingError()) {
+        <p>{{ bookingError() }}</p>
+      }
+      <form [formGroup]="bookingForm" (ngSubmit)="bookSlot()">
+        <table class="results">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Start</th>
+              <th>Duration</th>
+              @if (isLearner()) {
+                <th></th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (slot of d.availableSlots; track slot._id) {
+              <tr>
+                <td>{{ slot.date | date: 'mediumDate' : 'UTC' }}</td>
+                <td>{{ slot.startTime }}</td>
+                <td>{{ slot.durationMinutes }} min</td>
+                @if (isLearner()) {
+                  <td>
+                    <label for="slot">Pick</label><br>
+                    <input id="slot" type="radio" formControlName="slotId" [value]="slot._id" />
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4">No open slots right now.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (isLearner() && d.availableSlots.length > 0) {
+          @if (bookingForm.controls.slotId.touched && bookingForm.controls.slotId.invalid) {
+            <p>Pick a time slot.</p>
+          }
+
+          <div class="subject">
+            <label for="subjectName">Subject</label>
+            <select id="subjectName" formControlName="subjectName">
+              <option value="" disabled>Choose a subject</option>
+              @for (s of d.profile.subjects; track s._id) {
+                <option [value]="s.name">{{ s.name }}</option>
+              }
+            </select>
+            @if (
+              bookingForm.controls.subjectName.touched && bookingForm.controls.subjectName.invalid
+            ) {
+              <p>Choose a subject.</p>
+            }
+          </div>
+          @if (selectedSlot(d); as slot) {
+            <app-cost-preview
+              [agreedRate]="d.profile.hourlyRate"
+              [durationMinutes]="slot.durationMinutes"
+            />
+          }
+          <button class="btn btn-primary" type="submit">Book this slot</button>
+        }
+      </form>
+    </div>
+
+    <h3 style="text-align: center">Reviews</h3>
+    <br />
+    <div class="container">
+      @for (r of d.reviews; track $index) {
+        <div class="card" style="width: 18rem">
+          <div class="card-body">
+            <h5 class="card-title">{{ r.createdDate | date: 'mediumDate' }}</h5>
+            <h6 class="card-subtitle mb-2 text-body-secondary">Rating : {{ r.rating }} / 5</h6>
+            @if (r.comment) {
+              <p class="card-text"></p>
+              <p>Comment : {{ r.comment }}</p>
+            }
+          </div>
+        </div>
+      } @empty {
+        <p>No reviews yet.</p>
+      }
+    </div>
+  }
+</div>

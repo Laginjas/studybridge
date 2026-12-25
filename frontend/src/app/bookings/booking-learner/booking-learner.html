@@ -1,0 +1,95 @@
+<app-navigation />
+<div class="page">
+  <h2>My Bookings</h2>
+  @if (booked() === 'true') {
+    <p>Booking confirmed</p>
+  }
+  @if (errorMessage()) {
+    <p>{{ errorMessage() }}</p>
+  }
+
+  <table class="table table-striped table-bordered">
+    <thead>
+      <tr>
+        <th>Subject</th>
+        <th>Tutor</th>
+        <th>Rate</th>
+        <th>Status</th>
+        <th>Booked on</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (b of bookings(); track b._id) {
+        <tr>
+          <td>{{ b.subjectId?.name }}</td>
+          <td>{{ b.tutorId?.fullName }}</td>
+          <td>${{ b.agreedRate }}</td>
+          <td>{{ b.status }}</td>
+          <td>{{ b.createdDate | date: 'mediumDate' }}</td>
+          <td>
+            @if (canCancel(b)) {
+              <button class="btn btn-danger" type="button" (click)="cancel(b)">Cancel</button>
+            }
+            @if (canReview(b)) {
+              <button class="btn btn-secondary" type="button" (click)="openReview(b)">Write a review</button>
+            }
+          </td>
+        </tr>
+
+        @if (outcomes()[b._id]; as o) {
+          <tr>
+            <td colspan="6">
+              @if (o.kind === 'submitted') {
+                <p>Your review: {{ o.rating }} / 5</p>
+                @if (o.comment) {
+                  <p>"{{ o.comment }}"</p>
+                }
+              } @else {
+                <p>{{ o.message }}</p>
+              }
+            </td>
+          </tr>
+        } @else if (reviewing() === b._id) {
+          <tr>
+            <td colspan="6">
+              <form [formGroup]="reviewForm" (ngSubmit)="submitReview(b)">
+                <div class="rating">
+                  <label for="rating"> Rating </label>
+                  <select id="rating" formControlName="rating">
+                    <option [value]="null" disabled>Choose a rating</option>
+                    @for (n of ratings; track n) {
+                      <option [value]="n">{{ n }}</option>
+                    }
+                  </select>
+                  @if (reviewForm.controls.rating.touched && reviewForm.controls.rating.invalid) {
+                    <p>Choose a rating from 1 to 5.</p>
+                  }
+                </div>
+
+                <div class="comment">
+                  <label for="comment">Comment (Optional)</label>
+                  <textarea id="comment" formControlName="comment" rows="3"></textarea>
+                  @if (reviewForm.controls.comment.errors?.['maxlength']) {
+                    <p>Comment can be at most 500 characters.</p>
+                  }
+                </div>
+
+                @if (reviewError()) {
+                  <p>{{ reviewError() }}</p>
+                }
+                <button class="btn btn-primary" type="submit" style="margin-bottom: 1rem;">Submit review</button>
+                <br>
+                <button class="btn btn-danger" type="button" (click)="closeReview()">Close</button>
+              </form>
+            </td>
+          </tr>
+        }
+      } @empty {
+        <tr>
+          <td colspan="6">You have no bookings yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

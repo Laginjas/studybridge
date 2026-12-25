@@ -1,0 +1,24 @@
+<div class="cost">
+  <button class="btn btn-secondary" type="button" (click)="calculate()">Calculate Cost</button>
+
+  @if (errorMessage()) {
+    <p>{{ errorMessage() }}</p>
+  }
+
+  @if (breakdown(); as b) {
+    <table>
+      <tr>
+        <th>Subtotal</th>
+        <td>: ${{ b.subtotal }}</td>
+      </tr>
+      <tr>
+        <th>Platform fee</th>
+        <td>: ${{ b.platformFee }}</td>
+      </tr>
+      <tr>
+        <th>Total</th>
+        <td>: ${{ b.total }}</td>
+      </tr>
+    </table>
+  }
+</div>

@@ -1,0 +1,84 @@
+<app-navigation />
+<div class="page">
+  <h2>Tutor Search</h2>
+
+  <form [formGroup]="filterForm" class="form" (ngSubmit)="search()">
+    <div>
+      <label for="subject">Subject</label>
+      <select id="subject" formControlName="subject">
+        <option value="">Any subject</option>
+        @for (s of subjects(); track s._id) {
+          <option [value]="s.name">{{ s.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="minPrice">Minimum (Price)</label>
+      <input type="number" formControlName="minPrice" min="0" id="minPrice" />
+    </div>
+
+    <div>
+      <label for="maxPrice">Maximum (Price)</label>
+      <input type="number" formControlName="maxPrice" min="0" id="maxPrice" />
+    </div>
+
+    <div>
+      <label for="minRating">Minimum (Rating)</label>
+      <input type="number" formControlName="minRating" min="0" max="5" id="minRating" />
+    </div>
+
+    <div>
+      <label for="availableThisWeek">This Week</label>
+      <input type="checkbox" formControlName="availableThisWeek" id="availableThisWeek" />
+    </div>
+
+    <button class="btn btn-primary" type="submit">Search</button>
+    <button class="btn btn-secondary" type="button" (click)="clear()">Clear</button>
+  </form>
+
+  @if (errorMessage()) {
+    <p>{{ errorMessage() }}</p>
+  }
+
+  <table class="table table-striped table-bordered">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Photo</th>
+        <th>Bio</th>
+        <th>Rate</th>
+        <th>Subjects</th>
+        <th>Rating</th>
+        <th>Detail</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (t of results(); track t._id) {
+        <tr>
+          <td>{{ t.userId.fullName }}</td>
+          <td>
+            @if (t.photoUrl){
+              <img [src] ="t.photoUrl" alt="Profile Photo" width="200px">
+            }
+          </td>
+          <td>{{ t.bio }}</td>
+          <td>${{ t.hourlyRate }}</td>
+          <td>{{ t.subjects.join(', ') }}</td>
+          <td>
+            @if (t.averageRating !== null) {
+              {{ t.averageRating | number: '1.1-1' }} / 5
+            } @else {
+              No ratings yet
+            }
+          </td>
+          <td><a class="btn btn-secondary" [routerLink]="['/tutors', t.userId._id]">View profile</a></td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">No tutors match your search.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

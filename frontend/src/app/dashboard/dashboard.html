@@ -1,0 +1,86 @@
+<app-navigation />
+
+<div class="container">
+  @switch (user()?.role) {
+    @case ('admin') {
+      <h3>Marketplace</h3>
+      <p>Subjects in catalogue : {{ subjectCount() }}</p>
+
+      @if (analytics()) {
+        <h3>Analytics</h3>
+        <table>
+          <td>
+            <tr>Completion rate</tr>
+            <tr>Cancellation rate</tr>
+            <tr>Revenue</tr>
+          </td>
+          <td>
+            <tr>  : {{ analytics()?.completionRate | number: '1.2-2' }}%</tr>
+            <tr>  : {{ analytics()?.cancellationRate | number: '1.2-2' }}%</tr>
+            <tr>  : ${{ analytics()?.revenue | number: '1.2-2' }}</tr>
+          </td>
+        </table>
+      }
+    }
+
+    @case ('learner') {
+      <h3>My Bookings</h3>
+      <ul>
+        @for (s of statusCount(); track s.status) {
+          <li>{{ s.status | titlecase }} : {{ s.count }}</li>
+        }
+      </ul>
+
+      <div class="booking-page">
+        <h3>All bookings</h3>
+        <br />
+        <div class="booking-grid">
+          @for (b of bookings(); track b._id) {
+            <div class="card" style="width: 18rem">
+              <div class="card-body">
+                <h5 class="card-title">{{ b.subjectId?.name ?? 'Unknown subject' }}</h5>
+                <h6 class="card-subtitle mb-2 text-body-secondary">
+                  Status : {{ b.status | titlecase }}
+                </h6>
+                <p class="card-text">Tutor : {{ b.tutorId?.fullName ?? 'Unknown tutor' }}</p>
+              </div>
+            </div>
+          } @empty {
+            <p>No bookings yet.</p>
+          }
+        </div>
+      </div>
+    }
+
+    @case ('tutor') {
+      <h3>My Bookings</h3>
+      <ul>
+        @for (s of statusCount(); track s.status) {
+          <li>{{ s.status | titlecase }} : {{ s.count }}</li>
+        }
+      </ul>
+      <h3>My Slots</h3>
+      <p>Open slots : {{ openSlots() }}</p>
+
+      <div class="booking-page">
+        <h3>All bookings</h3>
+        <br>
+        <div class="booking-grid" style="display: flex; flex-wrap: wrap; gap: 15px">
+          @for (b of bookings(); track b._id) {
+            <div class="card" style="width: 18rem">
+              <div class="card-body">
+                <h5 class="card-title">{{ b.subjectId?.name ?? 'Unknown subject' }}</h5>
+                <h6 class="card-subtitle mb-2 text-body-secondary">
+                  Status : {{ b.status | titlecase }}
+                </h6>
+                <p class="card-text">Learner: {{ b.learnerId?.fullName ?? 'Unknown learner' }}</p>
+              </div>
+            </div>
+          } @empty {
+            <p>No bookings yet.</p>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>

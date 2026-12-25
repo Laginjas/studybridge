@@ -1,0 +1,22 @@
+.form { 
+    display: flex; 
+    flex-wrap: wrap; 
+    align-items: flex-end; 
+    gap: 1rem; 
+    margin-bottom: 1rem; 
+}
+
+.form label { 
+    display: block; 
+    font-size: 0.9rem; 
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    min-height: 6rem;
+}
+
+.page{
+    margin: 1rem;
+}

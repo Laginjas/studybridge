@@ -1,0 +1,65 @@
+<app-navigation />
+<div class="container">
+  <h2>{{ profileExist() ? 'Edit your tutor profile' : 'Create your tutor profile' }}</h2>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (successMessage()) {
+    <div class="alert alert-success" role="alert" style="width: 100%">{{ successMessage() }}</div>
+  }
+
+  @if (loaded()) {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div>
+        <label for="hourlyRate">Hourly Rate</label>
+        <input type="number" id="hourlyRate" formControlName="hourlyRate" />
+        @if (form.controls.hourlyRate.touched && form.controls.hourlyRate.invalid) {
+          <div class="alert alert-danger" role="alert">Hourly rate must be between 5 and 200.</div>
+        }
+      </div>
+
+      <fieldset>
+        <legend>Select Subjects</legend>
+        @for (s of subjects(); track s._id) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="form.controls.subjects.value.includes(s._id)"
+              (change)="toggleSubject(s._id, $event)"
+            />
+            {{ s.name }}
+          </label>
+        }
+        @if (form.controls.subjects.touched && form.controls.subjects.invalid) {
+          <div class="alert alert-danger" role="alert" style="width: 100%">Choose at least one subject.</div>
+        }
+      </fieldset>
+
+      <div>
+        <label for="bio">Bio</label>
+        <textarea id="bio" formControlName="bio" rows="4"></textarea>
+        <p>{{ form.controls.bio.value.length }} / 500</p>
+        @if (form.controls.bio.errors?.['maxlength']) {
+          <div class="alert alert-danger" role="alert" style="width: 100%">Bio can be at most 500 characters.</div>
+        }
+      </div>
+
+      <div class="img">
+        @if (imagePreview()) {
+          <img [src]="imagePreview()" alt="Image Preview" width="200px" />
+        }
+        <label for="photo">Photo Profile (Optional)</label>
+        <input type="file" id="photo" (change)="onFileSelected($event)" />
+      </div>
+
+      <button class="btn btn-primary" style="margin-bottom: 1rem" type="submit">
+        {{ profileExist() ? 'Save changes' : 'Create profile' }}
+      </button>
+      @if (loading()){
+        <p>{{ profileExist() ? 'Saving...' : 'Creating...' }}</p>
+      }
+    </form>
+  }
+</div>
